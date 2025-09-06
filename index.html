@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Anindya - CRUD</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #fca311;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--light-gray);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 16px; /* Ukuran font tetap untuk mencegah zoom pada iOS */
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+            width: 100%; /* Tombol full width di mobile */
+        }
+
+        .btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #3aafd6;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background-color: #d11469;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+        }
+
+        .btn-warning:hover {
+            background-color: #e59400;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+            margin-top: 15px;
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling pada iOS */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px; /* Memastikan tabel tidak terlalu sempit saat di-scroll */
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: block;
+            color: var(--light-gray);
+        }
+
+        /* Media queries untuk perangkat dengan lebar layar berbeda */
+        @media (min-width: 768px) {
+            body {
+                font-size: 16px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+            
+            .card-title {
+                font-size: 1.5rem;
+            }
+            
+            .btn {
+                width: auto; /* Kembalikan ke ukuran auto di tablet ke atas */
+            }
+            
+            .action-buttons {
+                flex-direction: row;
+            }
+            
+            th, td {
+                padding: 15px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 12px 0;
+                border-radius: 8px;
+            }
+            
+            h1 {
+                font-size: 1.7rem;
+            }
+            
+            .card {
+                padding: 15px;
+                border-radius: 8px;
+            }
+            
+            .card-title {
+                font-size: 1.2rem;
+            }
+            
+            input[type="text"],
+            input[type="email"] {
+                padding: 10px;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+        }
+
+        /* Untuk perangkat dengan layar sangat kecil */
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .card {
+                padding: 12px;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .modal-content {
+                padding: 15px;
+            }
+        }
+
+        /* Untuk orientasi landscape pada perangkat mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .modal {
+                align-items: flex-start;
+                padding-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Absensi Harian</h1>
+            <div class="subtitle">Sistem Manajemen Pengguna</div>
+        </header>
+
+        <div class="alert" id="alertBox"></div>
+
+        <div class="card">
+            <h2 class="card-title">Tambah User Baru</h2>
+            <form id="createForm">
+                <div class="form-group">
+                    <label for="name">Nama</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Telepon</label>
+                    <input type="text" id="phone" required>
+                </div>
+                <button type="submit" class="btn">Tambah User</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Daftar User</h2>
+            <div id="usersTableContainer">
+                <div class="table-container">
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Telepon</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="empty-state">
+                    <i>📭</i>
+                    <p>Tidak ada data user.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal untuk Edit User -->
+        <div class="modal" id="editModal">
+            <div class="modal-content">
+                <h3 class="modal-title">Edit User</h3>
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label for="editName">Nama</label>
+                        <input type="text" id="editName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editEmail">Email</label>
+                        <input type="email" id="editEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPhone">Telepon</label>
+                        <input type="text" id="editPhone" required>
+                    </div>
+                    <div class="action-buttons">
+                        <button type="submit" class="btn btn-success">Simpan Perubahan</button>
+                        <button type="button" class="btn btn-danger" id="cancelEdit">Batal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal untuk Hapus User -->
+        <div class="modal" id="deleteModal">
+            <div class="modal-content">
+                <h3 class="modal-title">Hapus User</h3>
+                <p>Apakah Anda yakin ingin menghapus user ini?</p>
+                <div class="action-buttons">
+                    <button class="btn btn-danger" id="confirmDelete">Ya, Hapus</button>
+                    <button class="btn" id="cancelDelete">Batal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variabel global untuk menyimpan data
+        let users = [];
+        let currentEditId = null;
+        let currentDeleteId = null;
+
+        // Elemen DOM
+        const createForm = document.getElementById('createForm');
+        const editForm = document.getElementById('editForm');
+        const usersTableBody = document.getElementById('usersTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const alertBox = document.getElementById('alertBox');
+        const editModal = document.getElementById('editModal');
+        const deleteModal = document.getElementById('deleteModal');
+
+        // Fungsi untuk menampilkan alert
+        function showAlert(message, type = 'success') {
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            
+            // Sembunyikan alert setelah 3 detik
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3000);
+        }
+
+        // Fungsi untuk memuat data user dari localStorage
+        function loadUsers() {
+            users = JSON.parse(localStorage.getItem('crud_users')) || [];
+            renderUsers();
+        }
+
+        // Fungsi untuk merender data user ke tabel
+        function renderUsers() {
+            usersTableBody.innerHTML = '';
+            
+            if (users.length === 0) {
+                emptyState.style.display = 'block';
+                document.querySelector('.table-container').style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            document.querySelector('.table-container').style.display = 'block';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-warning edit-btn" data-id="${user.id}">Edit</button>
+                            <button class="btn btn-danger delete-btn" data-id="${user.id}">Hapus</button>
+                        </div>
+                    </td>
+                `;
+                usersTableBody.appendChild(row);
+            });
+            
+            // Tambahkan event listener untuk tombol edit dan hapus
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    openEditModal(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    openDeleteModal(id);
+                });
+            });
+        }
+
+        // Fungsi untuk membuka modal edit
+        function openEditModal(id) {
+            const user = users.find(u => u.id == id);
+            if (user) {
+                document.getElementById('editId').value = user.id;
+                document.getElementById('editName').value = user.name;
+                document.getElementById('editEmail').value = user.email;
+                document.getElementById('editPhone').value = user.phone;
+                currentEditId = id;
+                editModal.style.display = 'flex';
+                document.body.style.overflow = 'hidden'; // Mencegah scroll di latar belakang
+            }
+        }
+
+        // Fungsi untuk membuka modal hapus
+        function openDeleteModal(id) {
+            currentDeleteId = id;
+            deleteModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Mencegah scroll di latar belakang
+        }
+
+        // Fungsi untuk menutup modal
+        function closeModals() {
+            editModal.style.display = 'none';
+            deleteModal.style.display = 'none';
+            document.body.style.overflow = 'auto'; // Mengembalikan scroll
+        }
+
+        // Event listener untuk form tambah user
+        createForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            
+            // Validasi email unik
+            if (users.some(user => user.email === email)) {
+                showAlert('❌ Email sudah terdaftar. Gunakan email lain.', 'danger');
+                return;
+            }
+            
+            // Buat user baru
+            const newUser = {
+                id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
+                name,
+                email,
+                phone
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('crud_users', JSON.stringify(users));
+            
+            renderUsers();
+            createForm.reset();
+            
+            showAlert('✅ User berhasil ditambahkan!');
+        });
+
+        // Event listener untuk form edit user
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('editName').value;
+            const email = document.getElementById('editEmail').value;
+            const phone = document.getElementById('editPhone').value;
+            
+            // Validasi email unik (kecuali untuk user yang sedang diedit)
+            if (users.some(user => user.email === email && user.id != currentEditId)) {
+                showAlert('❌ Email sudah terdaftar. Gunakan email lain.', 'danger');
+                return;
+            }
+            
+            // Update user
+            const index = users.findIndex(u => u.id == currentEditId);
+            if (index !== -1) {
+                users[index] = {
+                    ...users[index],
+                    name,
+                    email,
+                    phone
+                };
+                
+                localStorage.setItem('crud_users', JSON.stringify(users));
+                renderUsers();
+                closeModals();
+                
+                showAlert('✅ User berhasil diperbarui!');
+            }
+        });
+
+        // Event listener untuk konfirmasi hapus
+        document.getElementById('confirmDelete').addEventListener('click', () => {
+            const index = users.findIndex(u => u.id == currentDeleteId);
+            if (index !== -1) {
+                users.splice(index, 1);
+                localStorage.setItem('crud_users', JSON.stringify(users));
+                renderUsers();
+                closeModals();
+                
+                showAlert('✅ User berhasil dihapus!');
+            }
+        });
+
+        // Event listener untuk tombol batal
+        document.getElementById('cancelEdit').addEventListener('click', closeModals);
+        document.getElementById('cancelDelete').addEventListener('click', closeModals);
+
+        // Tutup modal ketika klik di luar area konten
+        window.addEventListener('click', (e) => {
+            if (e.target === editModal) closeModals();
+            if (e.target === deleteModal) closeModals();
+        });
+
+        // Tutup modal dengan tombol Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModals();
+        });
+
+        // Muat data saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', loadUsers);
+    </script>
+</body>
+</html>
